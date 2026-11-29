@@ -6,23 +6,23 @@ import { createExpense } from "@/lib/actions/expenses";
 type Participant = { id: string; name: string };
 
 const CATEGORIES = [
-  ["GENERAL", "General"],
-  ["FOOD", "Food & drink"],
-  ["GROCERIES", "Groceries"],
-  ["TRANSPORT", "Transport"],
-  ["HOUSING", "Housing"],
-  ["UTILITIES", "Utilities"],
-  ["ENTERTAINMENT", "Entertainment"],
-  ["TRAVEL", "Travel"],
-  ["SHOPPING", "Shopping"],
-  ["HEALTH", "Health"],
-  ["OTHER", "Other"],
+  ["GENERAL", "🧾", "General"],
+  ["FOOD", "🍽️", "Food"],
+  ["GROCERIES", "🛒", "Groceries"],
+  ["TRANSPORT", "🚗", "Transport"],
+  ["HOUSING", "🏠", "Housing"],
+  ["UTILITIES", "💡", "Utilities"],
+  ["ENTERTAINMENT", "🎬", "Fun"],
+  ["TRAVEL", "✈️", "Travel"],
+  ["SHOPPING", "🛍️", "Shopping"],
+  ["HEALTH", "💊", "Health"],
+  ["OTHER", "📦", "Other"],
 ] as const;
 
 const SPLIT_TYPES = [
   ["EQUAL", "Equally"],
-  ["EXACT", "Unequally (amounts)"],
-  ["PERCENT", "By percentage"],
+  ["EXACT", "By amount"],
+  ["PERCENT", "By %"],
   ["SHARES", "By shares"],
 ] as const;
 
@@ -31,7 +31,7 @@ export default function ExpenseForm({
   currentUserId,
   groupId = null,
   returnTo,
-  currency = "USD",
+  currency = "INR",
 }: {
   participants: Participant[];
   currentUserId: string;
@@ -52,10 +52,6 @@ export default function ExpenseForm({
   const [paidById, setPaidById] = useState(currentUserId);
   const [category, setCategory] = useState("GENERAL");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  // React resets uncontrolled/controlled form fields after every action
-  // submission (success or error). Bumping this key after submit forces a
-  // remount that re-syncs the DOM with our React state instead of the
-  // browser's native reset value.
   const [submitCount, setSubmitCount] = useState(0);
 
   const toggleParticipant = (id: string) => {
@@ -74,47 +70,76 @@ export default function ExpenseForm({
     <form
       action={formAction}
       onSubmit={() => setSubmitCount((c) => c + 1)}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
     >
       <input type="hidden" name="returnTo" value={returnTo} />
       {groupId && <input type="hidden" name="groupId" value={groupId} />}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-          Description
-          <input
-            key={submitCount}
-            name="description"
-            required
-            defaultValue={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
-            placeholder="Dinner, rent, tickets…"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-          Amount ({currency})
-          <input
-            key={submitCount}
-            name="amount"
-            type="number"
-            step="0.01"
-            min="0.01"
-            required
-            defaultValue={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
-            placeholder="0.00"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-          Paid by
+      {/* Amount — big and prominent */}
+      <div className="flex flex-col items-center gap-1">
+        <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide">Amount (₹)</label>
+        <input
+          key={submitCount}
+          name="amount"
+          type="number"
+          step="0.01"
+          min="0.01"
+          required
+          defaultValue={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          className="text-4xl font-bold text-center w-full border-b-2 border-zinc-200 focus:border-emerald-600 outline-none pb-2 bg-transparent"
+          placeholder="0"
+          inputMode="decimal"
+        />
+      </div>
+
+      {/* Description */}
+      <div>
+        <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1 block">What for?</label>
+        <input
+          key={submitCount}
+          name="description"
+          required
+          defaultValue={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className="w-full rounded-xl border border-zinc-200 px-4 py-3 text-base focus:border-emerald-600 outline-none"
+          placeholder="Dinner, petrol, movie tickets…"
+        />
+      </div>
+
+      {/* Category chips */}
+      <div>
+        <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-2 block">Category</label>
+        <input type="hidden" name="category" value={category} />
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+          {CATEGORIES.map(([value, emoji, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setCategory(value)}
+              className={`flex-shrink-0 flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                category === value
+                  ? "bg-emerald-700 text-white"
+                  : "bg-zinc-100 text-zinc-600"
+              }`}
+            >
+              <span className="text-lg">{emoji}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Paid by + Date row */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1 block">Paid by</label>
           <select
             key={submitCount}
             name="paidById"
             defaultValue={paidById}
             onChange={(e) => setPaidById(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-3 text-sm focus:border-emerald-600 outline-none bg-white"
           >
             {participants.map((p) => (
               <option key={p.id} value={p.id}>
@@ -122,70 +147,63 @@ export default function ExpenseForm({
               </option>
             ))}
           </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-          Category
-          <select
-            key={submitCount}
-            name="category"
-            defaultValue={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
-          >
-            {CATEGORIES.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-          Date
+        </div>
+        <div>
+          <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1 block">Date</label>
           <input
             key={submitCount}
             name="date"
             type="date"
             defaultValue={date}
             onChange={(e) => setDate(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-zinc-200 px-3 py-3 text-sm focus:border-emerald-600 outline-none"
           />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-          Split
-          <select
-            key={submitCount}
-            name="splitType"
-            defaultValue={splitType}
-            onChange={(e) => setSplitType(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
-          >
-            {SPLIT_TYPES.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        </div>
       </div>
 
+      {/* Split type */}
+      <div>
+        <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-2 block">Split</label>
+        <div className="grid grid-cols-4 gap-1 bg-zinc-100 rounded-xl p-1">
+          {SPLIT_TYPES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setSplitType(value)}
+              className={`py-2 rounded-lg text-xs font-medium transition-colors ${
+                splitType === value ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-500"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <input type="hidden" name="splitType" value={splitType} />
+      </div>
+
+      {/* Participants (groups only) */}
       {participants.length > 2 && (
         <div>
-          <p className="mb-1 text-sm font-medium text-zinc-700">Split between</p>
-          <div className="flex flex-wrap gap-3">
+          <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-2 block">Split between</label>
+          <div className="flex flex-wrap gap-2">
             {participants.map((p) => (
-              <label key={p.id} className="flex items-center gap-1.5 text-sm text-zinc-700">
-                <input
-                  key={submitCount}
-                  type="checkbox"
-                  name="participantIds"
-                  value={p.id}
-                  defaultChecked={selectedIds.has(p.id)}
-                  onChange={() => toggleParticipant(p.id)}
-                />
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => toggleParticipant(p.id)}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  selectedIds.has(p.id) ? "bg-emerald-700 text-white" : "bg-zinc-100 text-zinc-500"
+                }`}
+              >
                 {p.id === currentUserId ? "You" : p.name}
-              </label>
+              </button>
             ))}
           </div>
+          {participants.map((p) =>
+            selectedIds.has(p.id) ? (
+              <input key={p.id} type="hidden" name="participantIds" value={p.id} />
+            ) : null
+          )}
         </div>
       )}
       {participants.length <= 2 &&
@@ -193,19 +211,16 @@ export default function ExpenseForm({
           <input key={p.id} type="hidden" name="participantIds" value={p.id} />
         ))}
 
+      {/* Custom split values */}
       {splitType !== "EQUAL" && (
         <div>
-          <p className="mb-1 text-sm font-medium text-zinc-700">
-            {splitType === "EXACT"
-              ? "Amount owed by each person"
-              : splitType === "PERCENT"
-              ? "Percentage owed by each person"
-              : "Shares owed by each person"}
-          </p>
+          <label className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-2 block">
+            {splitType === "EXACT" ? "Amount each" : splitType === "PERCENT" ? "Percent each" : "Shares each"}
+          </label>
           <div className="flex flex-col gap-2">
             {selected.map((p) => (
-              <label key={p.id} className="flex items-center gap-2 text-sm text-zinc-700">
-                <span className="w-24 shrink-0">
+              <div key={p.id} className="flex items-center gap-3">
+                <span className="text-sm font-medium text-zinc-700 w-20 shrink-0">
                   {p.id === currentUserId ? "You" : p.name}
                 </span>
                 <input
@@ -218,9 +233,9 @@ export default function ExpenseForm({
                   onChange={(e) =>
                     setSplitValues((prev) => ({ ...prev, [p.id]: e.target.value }))
                   }
-                  className="w-28 rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                  className="flex-1 rounded-xl border border-zinc-200 px-3 py-2 text-sm focus:border-emerald-600 outline-none"
                 />
-              </label>
+              </div>
             ))}
           </div>
         </div>
@@ -231,7 +246,7 @@ export default function ExpenseForm({
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+        className="w-full rounded-xl bg-emerald-700 py-4 text-base font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
       >
         {pending ? "Saving…" : "Add expense"}
       </button>

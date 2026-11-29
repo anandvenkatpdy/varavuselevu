@@ -6,7 +6,7 @@ import { computeGroupMemberBalances, simplifyDebts } from "@/lib/balances";
 import { getGroupActivity } from "@/lib/activity";
 import { formatMoney } from "@/lib/money";
 import ActivityFeed from "@/components/ActivityFeed";
-import ExpenseForm from "@/components/ExpenseForm";
+import AddExpenseSheet from "@/components/AddExpenseSheet";
 import SettleUpForm from "@/components/SettleUpForm";
 import AddMemberForm from "./AddMemberForm";
 
@@ -125,21 +125,6 @@ export default async function GroupDetailPage({
         </div>
       </div>
 
-      {/* Add expense */}
-      <div>
-        <h2 className="font-semibold text-zinc-900 mb-3">Add an expense</h2>
-        <div className="rounded-2xl bg-white border border-zinc-100 p-4">
-          <ExpenseForm
-            key={participants.map((p) => p.id).join(",")}
-            participants={participants}
-            currentUserId={user.id}
-            groupId={group.id}
-            returnTo={returnTo}
-            currency={group.currency}
-          />
-        </div>
-      </div>
-
       {/* Settle up */}
       <div>
         <h2 className="font-semibold text-zinc-900 mb-3">Settle up</h2>
@@ -161,6 +146,14 @@ export default async function GroupDetailPage({
           <ActivityFeed items={activity} currentUserId={user.id} returnTo={returnTo} />
         </div>
       </div>
+
+      <AddExpenseSheet
+        participants={participants}
+        currentUserId={user.id}
+        groupId={group.id}
+        returnTo={returnTo}
+        currency={group.currency}
+      />
     </div>
   );
 }

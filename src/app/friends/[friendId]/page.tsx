@@ -6,7 +6,7 @@ import { getPairwiseBalance } from "@/lib/balances";
 import { getPairActivity } from "@/lib/activity";
 import { formatMoney } from "@/lib/money";
 import ActivityFeed from "@/components/ActivityFeed";
-import ExpenseForm from "@/components/ExpenseForm";
+import AddExpenseSheet from "@/components/AddExpenseSheet";
 import SettleUpForm from "@/components/SettleUpForm";
 
 export default async function FriendDetailPage({
@@ -59,18 +59,6 @@ export default async function FriendDetailPage({
         </p>
       </div>
 
-      {/* Add expense */}
-      <div>
-        <h2 className="font-semibold text-zinc-900 mb-3">Add an expense</h2>
-        <div className="rounded-2xl bg-white border border-zinc-100 p-4">
-          <ExpenseForm
-            participants={participants}
-            currentUserId={user.id}
-            returnTo={returnTo}
-          />
-        </div>
-      </div>
-
       {/* Settle up */}
       <div>
         <h2 className="font-semibold text-zinc-900 mb-3">Settle up</h2>
@@ -92,6 +80,12 @@ export default async function FriendDetailPage({
           <ActivityFeed items={activity} currentUserId={user.id} returnTo={returnTo} />
         </div>
       </div>
+
+      <AddExpenseSheet
+        participants={participants}
+        currentUserId={user.id}
+        returnTo={returnTo}
+      />
     </div>
   );
 }
