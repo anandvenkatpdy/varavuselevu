@@ -1,9 +1,20 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { createExpense } from "@/lib/actions/expenses";
+import { createExpense, updateExpense } from "@/lib/actions/expenses";
 
 type Participant = { id: string; name: string };
+
+export type ExpenseInitialValues = {
+  description: string;
+  amount: string;
+  category: string;
+  splitType: string;
+  paidById: string;
+  date: string;
+  participantIds: string[];
+  splitValues?: Record<string, string>;
+};
 
 const CATEGORIES = [
   ["GENERAL", "🧾", "General"],
@@ -32,26 +43,34 @@ export default function ExpenseForm({
   groupId = null,
   returnTo,
   currency = "INR",
+  expenseId,
+  initialValues,
 }: {
   participants: Participant[];
   currentUserId: string;
   groupId?: string | null;
   returnTo: string;
   currency?: string;
+  expenseId?: string;
+  initialValues?: ExpenseInitialValues;
 }) {
-  const [state, formAction, pending] = useActionState(createExpense, {
-    error: null,
-  });
-  const [splitType, setSplitType] = useState<string>("EQUAL");
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(
-    new Set(participants.map((p) => p.id))
+  const isEdit = !!expenseId;
+  const [state, formAction, pending] = useActionState(
+    isEdit ? updateExpense : createExpense,
+    { error: null }
   );
-  const [splitValues, setSplitValues] = useState<Record<string, string>>({});
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [paidById, setPaidById] = useState(currentUserId);
-  const [category, setCategory] = useState("GENERAL");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [splitType, setSplitType] = useState<string>(initialValues?.splitType ?? "EQUAL");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(
+    new Set(initialValues?.participantIds ?? participants.map((p) => p.id))
+  );
+  const [splitValues, setSplitValues] = useState<Record<string, string>>(
+    initialValues?.splitValues ?? {}
+  );
+  const [description, setDescription] = useState(initialValues?.description ?? "");
+  const [amount, setAmount] = useState(initialValues?.amount ?? "");
+  const [paidById, setPaidById] = useState(initialValues?.paidById ?? currentUserId);
+  const [category, setCategory] = useState(initialValues?.category ?? "GENERAL");
+  const [date, setDate] = useState(initialValues?.date ?? new Date().toISOString().slice(0, 10));
   const [submitCount, setSubmitCount] = useState(0);
 
   const toggleParticipant = (id: string) => {
@@ -74,6 +93,7 @@ export default function ExpenseForm({
     >
       <input type="hidden" name="returnTo" value={returnTo} />
       {groupId && <input type="hidden" name="groupId" value={groupId} />}
+      {expenseId && <input type="hidden" name="expenseId" value={expenseId} />}
 
       {/* Amount — big and prominent */}
       <div className="flex flex-col items-center gap-1">
@@ -248,7 +268,7 @@ export default function ExpenseForm({
         disabled={pending}
         className="w-full rounded-xl bg-emerald-700 py-4 text-base font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
       >
-        {pending ? "Saving…" : "Add expense"}
+        {pending ? "Saving…" : isEdit ? "Save changes" : "Add expense"}
       </button>
     </form>
   );

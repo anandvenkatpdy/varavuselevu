@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatMoney } from "@/lib/money";
 import type { ActivityItem } from "@/lib/activity";
 import { deleteExpense } from "@/lib/actions/expenses";
@@ -63,17 +64,25 @@ export default function ActivityFeed({
                     : `-${formatMoney(item.myShareCents, item.currency)}`}
                 </span>
                 {returnTo && (
-                  <form action={deleteExpense}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <input type="hidden" name="returnTo" value={returnTo} />
-                    <button
-                      type="submit"
-                      className="text-xs text-zinc-400 hover:text-rose-600"
-                      title="Delete expense"
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/expenses/${item.id}/edit?returnTo=${encodeURIComponent(returnTo)}`}
+                      className="text-xs text-zinc-400 hover:text-zinc-600"
                     >
-                      delete
-                    </button>
-                  </form>
+                      edit
+                    </Link>
+                    <form action={deleteExpense}>
+                      <input type="hidden" name="id" value={item.id} />
+                      <input type="hidden" name="returnTo" value={returnTo} />
+                      <button
+                        type="submit"
+                        className="text-xs text-zinc-400 hover:text-rose-600"
+                        title="Delete expense"
+                      >
+                        delete
+                      </button>
+                    </form>
+                  </div>
                 )}
               </div>
             </>

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentUser } from "@/lib/auth";
 import type { ActionState } from "./types";
@@ -23,6 +24,7 @@ export async function createGroup(
     data: {
       name,
       currency,
+      inviteToken: randomBytes(12).toString("hex"),
       members: {
         create: uniqueMemberIds.map((userId) => ({ userId })),
       },
@@ -30,6 +32,40 @@ export async function createGroup(
   });
 
   revalidatePath("/groups");
+  redirect(`/groups/${group.id}`);
+}
+
+export async function generateGroupInvite(formData: FormData): Promise<void> {
+  await requireCurrentUser();
+  const groupId = String(formData.get("groupId") ?? "");
+  await prisma.group.update({
+    where: { id: groupId },
+    data: { inviteToken: randomBytes(12).toString("hex") },
+  });
+  revalidatePath(`/groups/${groupId}`);
+}
+
+export async function joinGroupByTokenDirect(formData: FormData): Promise<void> {
+  await joinGroupByToken({ error: null }, formData);
+}
+
+export async function joinGroupByToken(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const me = await requireCurrentUser();
+  const token = String(formData.get("token") ?? "");
+
+  const group = await prisma.group.findUnique({ where: { inviteToken: token } });
+  if (!group) return { error: "Invite link is invalid or expired." };
+
+  await prisma.groupMember.upsert({
+    where: { groupId_userId: { groupId: group.id, userId: me.id } },
+    update: {},
+    create: { groupId: group.id, userId: me.id },
+  });
+
+  revalidatePath(`/groups/${group.id}`);
   redirect(`/groups/${group.id}`);
 }
 

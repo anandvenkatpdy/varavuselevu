@@ -51,10 +51,11 @@ model Friendship {
 }
 
 model Group {
-  id        String   @id @default(cuid())
-  name      String
-  currency  String   @default("INR")
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  name        String
+  currency    String   @default("INR")
+  inviteToken String?  @unique
+  createdAt   DateTime @default(now())
 
   members  GroupMember[]
   expenses Expense[]

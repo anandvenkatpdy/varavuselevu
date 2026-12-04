@@ -68,6 +68,7 @@ export default async function FriendDetailPage({
             currentUserId={user.id}
             defaultFromId={balance < 0 ? user.id : friend.id}
             defaultToId={balance < 0 ? friend.id : user.id}
+            defaultAmount={balance !== 0 ? Math.abs(balance) / 100 : undefined}
             returnTo={returnTo}
           />
         </div>

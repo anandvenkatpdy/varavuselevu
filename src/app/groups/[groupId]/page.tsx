@@ -5,9 +5,11 @@ import { prisma } from "@/lib/prisma";
 import { computeGroupMemberBalances, simplifyDebts } from "@/lib/balances";
 import { getGroupActivity } from "@/lib/activity";
 import { formatMoney } from "@/lib/money";
+import { recordPaymentDirect } from "@/lib/actions/payments";
 import ActivityFeed from "@/components/ActivityFeed";
 import AddExpenseSheet from "@/components/AddExpenseSheet";
 import SettleUpForm from "@/components/SettleUpForm";
+import InviteButton from "@/components/InviteButton";
 import AddMemberForm from "./AddMemberForm";
 
 export default async function GroupDetailPage({
@@ -97,10 +99,28 @@ export default async function GroupDetailPage({
           <div className="rounded-2xl bg-white border border-zinc-100 divide-y divide-zinc-100">
             {transactions.map((t, i) => (
               <div key={i} className="flex items-center justify-between px-4 py-3">
-                <span className="text-sm text-zinc-700">
-                  <span className="font-medium">{nameOf(t.fromUserId)}</span> → <span className="font-medium">{nameOf(t.toUserId)}</span>
-                </span>
-                <span className="text-sm font-semibold text-rose-600">{formatMoney(t.amountCents, group.currency)}</span>
+                <div>
+                  <span className="text-sm text-zinc-700">
+                    <span className="font-medium">{nameOf(t.fromUserId)}</span> pays <span className="font-medium">{nameOf(t.toUserId)}</span>
+                  </span>
+                  <p className="text-sm font-semibold text-rose-600">{formatMoney(t.amountCents, group.currency)}</p>
+                </div>
+                {(t.fromUserId === user.id || t.toUserId === user.id) && (
+                  <form action={recordPaymentDirect}>
+                    <input type="hidden" name="fromUserId" value={t.fromUserId} />
+                    <input type="hidden" name="toUserId" value={t.toUserId} />
+                    <input type="hidden" name="amount" value={(t.amountCents / 100).toString()} />
+                    <input type="hidden" name="currency" value={group.currency} />
+                    <input type="hidden" name="groupId" value={group.id} />
+                    <input type="hidden" name="returnTo" value={returnTo} />
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                    >
+                      Settle
+                    </button>
+                  </form>
+                )}
               </div>
             ))}
           </div>
@@ -122,6 +142,9 @@ export default async function GroupDetailPage({
             ))}
           </div>
           <AddMemberForm groupId={group.id} />
+          <div className="mt-3">
+            <InviteButton groupId={group.id} inviteToken={group.inviteToken ?? null} />
+          </div>
         </div>
       </div>
 

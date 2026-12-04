@@ -58,3 +58,7 @@ export async function recordPayment(
 
   redirect(returnTo);
 }
+
+export async function recordPaymentDirect(formData: FormData): Promise<void> {
+  await recordPayment({ error: null }, formData);
+}
