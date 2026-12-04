@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ExpenseForm from "./ExpenseForm";
 
 type Participant = { id: string; name: string };
@@ -19,6 +19,11 @@ export default function AddExpenseSheet({
   currency?: string;
 }) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
   return (
     <>
@@ -72,6 +77,7 @@ export default function AddExpenseSheet({
             paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))",
             WebkitOverflowScrolling: "touch",
           }}
+          onTouchMove={(e) => e.stopPropagation()}
         >
           <ExpenseForm
             participants={participants}
