@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { logout } from "@/lib/actions/auth";
 import { NameForm, PasswordForm } from "./SettingsForms";
+import PushPermission from "@/components/PushPermission";
 
 export default async function SettingsPage() {
   const user = await getCurrentUser();
@@ -29,6 +30,12 @@ export default async function SettingsPage() {
       <div className="rounded-2xl bg-white border border-zinc-100 p-4">
         <h2 className="text-sm font-semibold text-zinc-700 mb-4">Change password</h2>
         <PasswordForm />
+      </div>
+
+      {/* Notifications */}
+      <div className="rounded-2xl bg-white border border-zinc-100 p-4">
+        <h2 className="text-sm font-semibold text-zinc-700 mb-4">Notifications</h2>
+        <PushPermission />
       </div>
 
       {/* Log out */}

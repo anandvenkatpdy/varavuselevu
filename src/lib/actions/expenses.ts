@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireCurrentUser } from "@/lib/auth";
 import { computeShares, type SplitType } from "@/lib/split";
 import { toCents } from "@/lib/money";
+import { sendPushToUser } from "@/lib/push";
 import type { ActionState } from "./types";
 
 export async function createExpense(
@@ -73,6 +74,21 @@ export async function createExpense(
   revalidatePath("/groups");
   if (groupId) revalidatePath(`/groups/${groupId}`);
   revalidatePath(returnTo);
+
+  // notify all participants except the payer
+  const notifyIds = participantIds.filter((id) => id !== paidById);
+  const payer = paidById === me.id ? me : await prisma.user.findUnique({ where: { id: paidById } });
+  const payerName = payer?.name ?? "Someone";
+  await Promise.allSettled(
+    notifyIds.map((uid) =>
+      sendPushToUser(uid, {
+        title: "New expense",
+        body: `${payerName} added "${description}"`,
+        url: groupId ? `/groups/${groupId}` : "/dashboard",
+      })
+    )
+  );
+
   redirect(returnTo);
 }
 

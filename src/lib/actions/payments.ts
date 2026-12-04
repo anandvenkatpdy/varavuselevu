@@ -4,14 +4,15 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireCurrentUser } from "@/lib/auth";
-import { toCents } from "@/lib/money";
+import { toCents, formatMoney } from "@/lib/money";
+import { sendPushToUser } from "@/lib/push";
 import type { ActionState } from "./types";
 
 export async function recordPayment(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
-  await requireCurrentUser();
+  const me = await requireCurrentUser();
 
   const fromUserId = String(formData.get("fromUserId") ?? "");
   const toUserId = String(formData.get("toUserId") ?? "");
@@ -46,5 +47,14 @@ export async function recordPayment(
   revalidatePath("/groups");
   if (groupId) revalidatePath(`/groups/${groupId}`);
   revalidatePath(returnTo);
+
+  // notify recipient
+  const senderName = me?.name ?? "Someone";
+  await sendPushToUser(toUserId, {
+    title: "Payment received",
+    body: `${senderName} paid you ${formatMoney(toCents(amount))}`,
+    url: groupId ? `/groups/${groupId}` : "/dashboard",
+  }).catch(() => {});
+
   redirect(returnTo);
 }

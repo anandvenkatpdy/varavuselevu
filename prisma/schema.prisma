@@ -18,13 +18,23 @@ model User {
   createdAt    DateTime @default(now())
 
   groupMemberships  GroupMember[]
-  expensesPaid      Expense[]       @relation("ExpensePayer")
-  expensesCreated   Expense[]       @relation("ExpenseCreator")
+  expensesPaid      Expense[]         @relation("ExpensePayer")
+  expensesCreated   Expense[]         @relation("ExpenseCreator")
   expenseShares     ExpenseShare[]
-  friendshipsA      Friendship[]    @relation("FriendshipUserA")
-  friendshipsB      Friendship[]    @relation("FriendshipUserB")
-  paymentsSent      Payment[]       @relation("PaymentFrom")
-  paymentsReceived  Payment[]       @relation("PaymentTo")
+  friendshipsA      Friendship[]      @relation("FriendshipUserA")
+  friendshipsB      Friendship[]      @relation("FriendshipUserB")
+  paymentsSent      Payment[]         @relation("PaymentFrom")
+  paymentsReceived  Payment[]         @relation("PaymentTo")
+  pushSubscriptions PushSubscription[]
+}
+
+model PushSubscription {
+  id       String @id @default(cuid())
+  userId   String
+  endpoint String @unique
+  p256dh   String
+  auth     String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // Undirected friendship, always stored with userAId < userBId
