@@ -1,16 +1,25 @@
 import * as webpush from "web-push";
 import { prisma } from "./prisma";
 
-webpush.setVapidDetails(
-  process.env.VAPID_EMAIL!,
-  process.env.VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!
-);
+let vapidSet = false;
+function ensureVapid() {
+  if (vapidSet) return;
+  if (!process.env.VAPID_EMAIL || !process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+    throw new Error("VAPID env vars not configured");
+  }
+  webpush.setVapidDetails(
+    process.env.VAPID_EMAIL,
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+  vapidSet = true;
+}
 
 export async function sendPushToUser(
   userId: string,
   payload: { title: string; body: string; url?: string }
 ) {
+  ensureVapid();
   const subs = await prisma.pushSubscription.findMany({ where: { userId } });
   const dead: string[] = [];
 
