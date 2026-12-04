@@ -7,7 +7,7 @@ import { getRecentActivity } from "@/lib/activity";
 import { formatMoney } from "@/lib/money";
 import BalanceText from "@/components/BalanceText";
 import ActivityFeed from "@/components/ActivityFeed";
-import { logout } from "@/lib/actions/auth";
+
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
@@ -46,11 +46,6 @@ export default async function DashboardPage() {
           <p className="text-xs text-zinc-500 uppercase tracking-wide">Welcome back</p>
           <h1 className="text-xl font-bold text-zinc-900">{user.name}</h1>
         </div>
-        <form action={logout}>
-          <button className="text-xs text-zinc-400 hover:text-zinc-600 px-3 py-1 rounded-full border border-zinc-200">
-            Log out
-          </button>
-        </form>
       </div>
 
       {/* Overall balance card */}
