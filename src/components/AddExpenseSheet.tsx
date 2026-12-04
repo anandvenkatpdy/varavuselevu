@@ -43,17 +43,17 @@ export default function AddExpenseSheet({
 
       {/* Bottom sheet */}
       <div
-        className={`fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl shadow-xl transition-transform duration-300 ${
+        className={`fixed bottom-0 left-0 right-0 z-50 bg-white rounded-t-2xl shadow-xl transition-transform duration-300 flex flex-col ${
           open ? "translate-y-0" : "translate-y-full"
         }`}
         style={{ maxHeight: "92dvh" }}
       >
         {/* Handle */}
-        <div className="flex justify-center pt-3 pb-1">
+        <div className="flex-shrink-0 flex justify-center pt-3 pb-1">
           <div className="w-10 h-1 rounded-full bg-zinc-200" />
         </div>
 
-        <div className="flex items-center justify-between px-5 pb-3">
+        <div className="flex-shrink-0 flex items-center justify-between px-5 pb-3">
           <h2 className="text-lg font-bold text-zinc-900">Add expense</h2>
           <button
             onClick={() => setOpen(false)}
@@ -66,11 +66,8 @@ export default function AddExpenseSheet({
         </div>
 
         <div
-          className="overflow-y-auto overscroll-contain px-5"
-          style={{
-            maxHeight: "calc(92vh - 80px)",
-            paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))",
-          }}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5"
+          style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))" }}
         >
           <ExpenseForm
             participants={participants}
