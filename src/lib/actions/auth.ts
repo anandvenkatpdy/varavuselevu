@@ -42,8 +42,9 @@ export async function signup(
   const user = await prisma.user.create({
     data: { name, email, passwordHash },
   });
+  const next = String(formData.get("next") ?? "");
   await createSession(user.id);
-  redirect("/dashboard");
+  redirect(next.startsWith("/") ? next : "/dashboard");
 }
 
 export async function login(
@@ -65,8 +66,9 @@ export async function login(
     return { error: "Incorrect password." };
   }
 
+  const next = String(formData.get("next") ?? "");
   await createSession(user.id);
-  redirect("/dashboard");
+  redirect(next.startsWith("/") ? next : "/dashboard");
 }
 
 export async function logout() {

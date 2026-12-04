@@ -3,13 +3,14 @@
 import { useActionState } from "react";
 import { signup } from "@/lib/actions/auth";
 
-export default function SignupForm() {
+export default function SignupForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(signup, {
     error: null,
   });
 
   return (
     <form action={formAction} className="flex flex-col gap-3">
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
         Name
         <input
