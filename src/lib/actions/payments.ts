@@ -62,3 +62,23 @@ export async function recordPayment(
 export async function recordPaymentDirect(formData: FormData): Promise<void> {
   await recordPayment({ error: null }, formData);
 }
+
+export async function deletePayment(formData: FormData): Promise<void> {
+  const me = await requireCurrentUser();
+  const id = String(formData.get("id") ?? "");
+  const returnTo = String(formData.get("returnTo") ?? "/dashboard");
+
+  const payment = await prisma.payment.findUnique({ where: { id } });
+  if (!payment) return;
+  if (payment.fromUserId !== me.id && payment.toUserId !== me.id) return;
+
+  await prisma.payment.delete({ where: { id } });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/friends");
+  revalidatePath("/groups");
+  if (payment.groupId) revalidatePath(`/groups/${payment.groupId}`);
+  revalidatePath(returnTo);
+
+  redirect(returnTo);
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatMoney } from "@/lib/money";
 import type { ActivityItem } from "@/lib/activity";
 import { deleteExpense } from "@/lib/actions/expenses";
+import { deletePayment } from "@/lib/actions/payments";
 
 const CATEGORY_LABEL: Record<string, string> = {
   GENERAL: "General",
@@ -99,9 +100,24 @@ export default function ActivityFeed({
                   {item.date.toLocaleDateString()}
                 </p>
               </div>
-              <span className="text-sm font-semibold text-zinc-600">
-                {formatMoney(item.amountCents, item.currency)}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-semibold text-zinc-600">
+                  {formatMoney(item.amountCents, item.currency)}
+                </span>
+                {returnTo && (item.fromUserId === currentUserId || item.toUserId === currentUserId) && (
+                  <form action={deletePayment}>
+                    <input type="hidden" name="id" value={item.id} />
+                    <input type="hidden" name="returnTo" value={returnTo} />
+                    <button
+                      type="submit"
+                      className="text-xs text-zinc-400 hover:text-rose-600"
+                      title="Delete payment"
+                    >
+                      delete
+                    </button>
+                  </form>
+                )}
+              </div>
             </>
           )}
         </li>
