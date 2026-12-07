@@ -6,6 +6,7 @@ import { computeGroupMemberBalances, simplifyDebts } from "@/lib/balances";
 import { getGroupActivity } from "@/lib/activity";
 import { formatMoney } from "@/lib/money";
 import { recordPaymentDirect } from "@/lib/actions/payments";
+import SettleButton from "@/components/SettleButton";
 import ActivityFeed from "@/components/ActivityFeed";
 import AddExpenseSheet from "@/components/AddExpenseSheet";
 import SettleUpForm from "@/components/SettleUpForm";
@@ -106,20 +107,15 @@ export default async function GroupDetailPage({
                   <p className="text-sm font-semibold text-rose-600">{formatMoney(t.amountCents, group.currency)}</p>
                 </div>
                 {(t.fromUserId === user.id || t.toUserId === user.id) && (
-                  <form action={recordPaymentDirect}>
-                    <input type="hidden" name="fromUserId" value={t.fromUserId} />
-                    <input type="hidden" name="toUserId" value={t.toUserId} />
-                    <input type="hidden" name="amount" value={(t.amountCents / 100).toString()} />
-                    <input type="hidden" name="currency" value={group.currency} />
-                    <input type="hidden" name="groupId" value={group.id} />
-                    <input type="hidden" name="returnTo" value={returnTo} />
-                    <button
-                      type="submit"
-                      className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-                    >
-                      Settle
-                    </button>
-                  </form>
+                  <SettleButton
+                    fromUserId={t.fromUserId}
+                    toUserId={t.toUserId}
+                    amountCents={t.amountCents}
+                    currency={group.currency}
+                    groupId={group.id}
+                    returnTo={returnTo}
+                    action={recordPaymentDirect}
+                  />
                 )}
               </div>
             ))}
