@@ -70,7 +70,12 @@ export async function deletePayment(formData: FormData): Promise<void> {
 
   const payment = await prisma.payment.findUnique({ where: { id } });
   if (!payment) return;
-  if (payment.fromUserId !== me.id && payment.toUserId !== me.id) return;
+
+  const isParticipant = payment.fromUserId === me.id || payment.toUserId === me.id;
+  const isGroupMember = payment.groupId
+    ? await prisma.groupMember.findFirst({ where: { groupId: payment.groupId, userId: me.id } })
+    : null;
+  if (!isParticipant && !isGroupMember) return;
 
   await prisma.payment.delete({ where: { id } });
 

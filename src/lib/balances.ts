@@ -92,8 +92,8 @@ export async function computeGroupMemberBalances(
     select: { fromUserId: true, toUserId: true, amountCents: true },
   });
   for (const payment of payments) {
-    bump(payment.fromUserId, -payment.amountCents);
-    bump(payment.toUserId, payment.amountCents);
+    bump(payment.fromUserId, payment.amountCents);
+    bump(payment.toUserId, -payment.amountCents);
   }
 
   return net;

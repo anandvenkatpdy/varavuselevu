@@ -104,7 +104,7 @@ export default function ActivityFeed({
                 <span className="text-sm font-semibold text-zinc-600">
                   {formatMoney(item.amountCents, item.currency)}
                 </span>
-                {returnTo && (item.fromUserId === currentUserId || item.toUserId === currentUserId) && (
+                {returnTo && (
                   <form action={deletePayment}>
                     <input type="hidden" name="id" value={item.id} />
                     <input type="hidden" name="returnTo" value={returnTo} />
